@@ -1,0 +1,78 @@
+name: Cleanup Failed Workflow Runs
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_delete:
+        description: "确认删除所有已结束且非 success 的工作流记录"
+        required: true
+        type: choice
+        options:
+          - "no"
+          - "yes"
+        default: "no"
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: cleanup-workflow-runs
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    name: Delete unsuccessful completed runs
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check confirmation
+        shell: bash
+        run: |
+          if [[ "${{ inputs.confirm_delete }}" != "yes" ]]; then
+            echo "::notice::未确认删除，本次仅执行安全退出。"
+            exit 0
+          fi
+
+      - name: Delete completed non-success runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          echo "读取所有工作流运行记录（分页）..."
+          mapfile -t RUN_IDS < <(
+            gh api --paginate \
+              "/repos/${REPOSITORY}/actions/runs?per_page=100" \
+              --jq '.workflow_runs[]
+                | select(.status == "completed" and .conclusion != "success")
+                | .id'
+          )
+
+          total=${#RUN_IDS[@]}
+          deleted=0
+          failed=0
+
+          echo "发现 ${total} 条已结束且非 success 的记录。"
+          if (( total == 0 )); then
+            echo "没有需要清理的记录。"
+            exit 0
+          fi
+
+          for run_id in "${RUN_IDS[@]}"; do
+            if gh api --silent --method DELETE \
+              "/repos/${REPOSITORY}/actions/runs/${run_id}"; then
+              echo "已删除 run ID: ${run_id}"
+              ((deleted+=1))
+            else
+              echo "::warning::删除失败，run ID: ${run_id}"
+              ((failed+=1))
+            fi
+          done
+
+          echo "清理完成：发现 ${total}，成功删除 ${deleted}，失败 ${failed}。"
+          if (( failed > 0 )); then
+            exit 1
+          fi
