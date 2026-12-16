@@ -26,7 +26,18 @@ done
 # Removal of KernelSU Hook
 
 for file in "${KSU_CLEAN_FILES[@]}"; do
-    sed -i '/#ifdef CONFIG_KSU/,/#endif/d' "${file}"
+    perl -i -ne '
+        if ($depth) {
+            if (/^\s*#\s*(?:if|ifdef|ifndef)\b/) { ++$depth; }
+            elsif (/^\s*#\s*endif\b/) { --$depth; }
+            next;
+        }
+        if (/^\s*#\s*ifdef\s+CONFIG_KSU/) {
+            $depth = 1;
+            next;
+        }
+        print;
+    ' "${file}"
 
     if grep -q "CONFIG_KSU" "${file}"; then
         echo "[-] Could not remove KernelSU hook from ${file}."
