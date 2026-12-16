@@ -19,8 +19,8 @@ env:
   
   #KERNEL_SOURCE : "https://github.com/MIGHTYBLANK001/kernel_xiaomi_sm7250-caf.git"
   #KERNEL_BRANCH : "16" 
-  KERNEL_SOURCE : "https://github.com/LineageOS/android_kernel_xiaomi_sm7250.git"
-  KERNEL_BRANCH : "lineage-19.1" 
+  KERNEL_SOURCE : "https://github.com/Akitlove/android_kernel_xiaomi_sm7250.git"
+  KERNEL_BRANCH : "16-susfs-bak2" 
 
   CLANG_SOURCE : "https://github.com/llvm/llvm-project/releases/download/llvmorg-19.1.7/LLVM-19.1.7-Linux-X64.tar.xz"
   CLANG_BRANCH : ""
@@ -32,7 +32,7 @@ env:
   GCC_32_BRANCH : "android12L-release"
 
   DEFCONFIG_SOURCE: ""
-  DEFCONFIG_NAME : "vendor/picasso_user_defconfig"
+  DEFCONFIG_NAME : "vendor/xiaomi/picasso.config"
   DEFCONFIG_ORIGIN_IMAGE: ""
   DEFCONFIG_FROM_BOOT: false
 
