@@ -19,8 +19,8 @@ env:
   
   #KERNEL_SOURCE : "https://github.com/MIGHTYBLANK001/kernel_xiaomi_sm7250-caf.git"
   #KERNEL_BRANCH : "16" 
-  KERNEL_SOURCE : "https://github.com/EndCredits/kernel_xiaomi_sm7250"
-  KERNEL_BRANCH : "baseline" 
+  KERNEL_SOURCE : "https://github.com/Akitlove/kernel_xiaomi_picasso"
+  KERNEL_BRANCH : "thirteen" 
 
   CLANG_SOURCE : "https://github.com/llvm/llvm-project/releases/download/llvmorg-19.1.7/LLVM-19.1.7-Linux-X64.tar.xz"
   CLANG_BRANCH : ""
